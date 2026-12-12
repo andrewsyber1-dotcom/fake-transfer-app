@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
-const contacts = [
+const initialContacts = [
   { id: 1, name: 'Maya Chen', handle: '@mayachen', initials: 'MC', color: '#ee8fa2' },
   { id: 2, name: 'Leo Martin', handle: '@leomartin', initials: 'LM', color: '#82aef8' },
   { id: 3, name: 'Amara Okafor', handle: '@amara', initials: 'AO', color: '#82cfaa' },
@@ -37,20 +37,59 @@ function Icon({ name, size = 20 }) {
 function App() {
   const [balance, setBalance] = useState(() => Number(localStorage.getItem('fake-balance') ?? 2845.60))
   const [transactions, setTransactions] = useState(() => JSON.parse(localStorage.getItem('fake-transfers') ?? 'null') || initialTransactions)
+  const [contacts, setContacts] = useState(() => JSON.parse(localStorage.getItem('fake-contacts') ?? 'null') || initialContacts)
   const [activeView, setActiveView] = useState('Home')
   const [selected, setSelected] = useState(null)
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
   const [sent, setSent] = useState(false)
+  const [contactModalOpen, setContactModalOpen] = useState(false)
+  const [contactName, setContactName] = useState('')
+  const [contactHandle, setContactHandle] = useState('')
+  const [contactError, setContactError] = useState('')
 
   useEffect(() => localStorage.setItem('fake-balance', String(balance)), [balance])
   useEffect(() => localStorage.setItem('fake-transfers', JSON.stringify(transactions)), [transactions])
+  useEffect(() => localStorage.setItem('fake-contacts', JSON.stringify(contacts)), [contacts])
 
   function openTransfer(contact) {
     setSelected(contact)
     setAmount('')
     setNote('')
     setSent(false)
+  }
+
+  function openContactForm() {
+    setContactName('')
+    setContactHandle('')
+    setContactError('')
+    setContactModalOpen(true)
+  }
+
+  function addContact(event) {
+    event.preventDefault()
+    const name = contactName.trim()
+    const handle = contactHandle.trim().replace(/^@*/, '@')
+    if (!name || handle.length < 2) {
+      setContactError('Enter a name and a username.')
+      return
+    }
+    if (contacts.some((contact) => contact.handle.toLowerCase() === handle.toLowerCase())) {
+      setContactError('That username is already in your contacts.')
+      return
+    }
+
+    const colorPalette = ['#a28be0', '#65aaa1', '#dc8d68', '#718fca']
+    const contact = {
+      id: Date.now(),
+      name,
+      handle,
+      initials: name.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase(),
+      color: colorPalette[contacts.length % colorPalette.length],
+    }
+    setContacts((current) => [...current, contact])
+    setContactModalOpen(false)
+    openTransfer(contact)
   }
 
   function submitTransfer(event) {
@@ -113,7 +152,7 @@ function App() {
           </section>
 
           <section className="quick-section">
-            <div className="section-heading"><h2>Quick send</h2><button>Manage</button></div>
+            <div className="section-heading"><h2>Quick send</h2><button onClick={openContactForm}>Add contact</button></div>
             <div className="contacts">
               {contacts.map((contact) => (
                 <button className="contact" key={contact.id} onClick={() => openTransfer(contact)}>
@@ -121,7 +160,7 @@ function App() {
                   <span className="contact-name">{contact.name.split(' ')[0]}</span>
                 </button>
               ))}
-              <button className="contact">
+              <button className="contact" onClick={openContactForm}>
                 <span className="contact-avatar add-contact">+</span>
                 <span className="contact-name">New</span>
               </button>
@@ -172,6 +211,24 @@ function App() {
                 <button className="primary-button" type="submit" disabled={!amount || Number(amount) <= 0 || Number(amount) > balance}>Send {amount ? formatMoney(Number(amount)) : ''}</button>
               </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {contactModalOpen && (
+        <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setContactModalOpen(false)}>
+          <div className="modal contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
+            <form onSubmit={addContact}>
+              <div className="modal-heading">
+                <div><span className="modal-kicker">Saved in this browser</span><h2 id="contact-modal-title">Add a contact</h2></div>
+                <button type="button" className="close-button" aria-label="Close" onClick={() => setContactModalOpen(false)}>×</button>
+              </div>
+              <p className="contact-disclaimer">Add someone by name and username. This does not search for or notify them, and all transfers are simulated.</p>
+              <label className="note-field"><span>Name</span><input autoFocus value={contactName} onChange={(event) => setContactName(event.target.value)} placeholder="e.g. Jamie Rivera" maxLength={60} required /></label>
+              <label className="note-field"><span>Username</span><input value={contactHandle} onChange={(event) => setContactHandle(event.target.value)} placeholder="e.g. jamierivera" maxLength={30} required /></label>
+              {contactError && <p className="error" role="alert">{contactError}</p>}
+              <button className="primary-button" type="submit">Save and continue</button>
+            </form>
           </div>
         </div>
       )}

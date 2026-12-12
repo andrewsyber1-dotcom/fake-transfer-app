@@ -52,6 +52,7 @@
 .modal-heading { display: flex; justify-content: space-between; align-items: start; }
 .modal-heading h2 { margin: 4px 0 0; font-size: 25px; }
 .modal-kicker { color: #8a9995; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+.contact-disclaimer { margin: 16px 0 20px; color: #879590; font-size: 12px; line-height: 1.5; }
 .close-button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f2f5f4; color: #72817d; font-size: 22px; line-height: 1; }
 .recipient { height: 72px; margin-top: 18px; border-radius: 14px; background: #f6f8f7; display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
 .recipient .contact-avatar { width: 48px; height: 48px; }

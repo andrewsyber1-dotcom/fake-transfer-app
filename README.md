@@ -1,8 +1,8 @@
 # Flow Fake Transfer Simulator
 
-A frontend-only fake money-transfer app built with React and Vite. It has a sample balance, contacts, transfer form, and local transaction history.
+A frontend-only fake money-transfer app built with React and Vite. It has a sample balance, saved contacts, transfer form, and local transaction history. Add a contact by name and username to use them in the simulated transfer flow.
 
-**Simulation only:** no real funds move, and there is no connection to a bank, payment processor, or backend. Balance and activity are stored in the browser's local storage.
+**Simulation only:** no real funds move, and there is no connection to a bank, payment processor, contact directory, or backend. Contacts, balance, and activity are stored in the browser's local storage.
 
 ## Run locally
 
