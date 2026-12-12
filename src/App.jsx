@@ -1,0 +1,182 @@
+import { useEffect, useState } from 'react'
+import './App.css'
+
+const contacts = [
+  { id: 1, name: 'Maya Chen', handle: '@mayachen', initials: 'MC', color: '#ee8fa2' },
+  { id: 2, name: 'Leo Martin', handle: '@leomartin', initials: 'LM', color: '#82aef8' },
+  { id: 3, name: 'Amara Okafor', handle: '@amara', initials: 'AO', color: '#82cfaa' },
+  { id: 4, name: 'Theo Park', handle: '@theopark', initials: 'TP', color: '#efb866' },
+]
+
+const initialTransactions = [
+  { id: 1, name: 'Maya Chen', detail: 'Dinner', amount: -28.40, date: 'Today', initials: 'MC', color: '#ee8fa2' },
+  { id: 2, name: 'Coffee House', detail: 'Payment', amount: -6.85, date: 'Yesterday', initials: 'CH', color: '#7b6b61' },
+  { id: 3, name: 'Leo Martin', detail: 'Rent split', amount: 145.00, date: 'Dec 8', initials: 'LM', color: '#82aef8' },
+  { id: 4, name: 'Market Street', detail: 'Groceries', amount: -54.20, date: 'Dec 7', initials: 'MS', color: '#82cfaa' },
+]
+
+function formatMoney(amount) {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)
+}
+
+function Icon({ name, size = 20 }) {
+  const paths = {
+    home: <><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M9.5 20v-6h5v6"/></>,
+    card: <><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/><path d="M7 15h4"/></>,
+    activity: <><path d="M3 12h4l2.2-5 4.1 10 2.2-5H21"/></>,
+    profile: <><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.3 3.5-6.5 8-6.5s7.2 2.2 8 6.5"/></>,
+    send: <><path d="m21 3-7.5 18-3.2-7.3L3 10.5 21 3Z"/><path d="m10.3 13.7 4.2-4.2"/></>,
+    receive: <><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></>,
+    add: <><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></>,
+    search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></>,
+    bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></>,
+  }
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
+}
+
+function App() {
+  const [balance, setBalance] = useState(() => Number(localStorage.getItem('fake-balance') ?? 2845.60))
+  const [transactions, setTransactions] = useState(() => JSON.parse(localStorage.getItem('fake-transfers') ?? 'null') || initialTransactions)
+  const [activeView, setActiveView] = useState('Home')
+  const [selected, setSelected] = useState(null)
+  const [amount, setAmount] = useState('')
+  const [note, setNote] = useState('')
+  const [sent, setSent] = useState(false)
+
+  useEffect(() => localStorage.setItem('fake-balance', String(balance)), [balance])
+  useEffect(() => localStorage.setItem('fake-transfers', JSON.stringify(transactions)), [transactions])
+
+  function openTransfer(contact) {
+    setSelected(contact)
+    setAmount('')
+    setNote('')
+    setSent(false)
+  }
+
+  function submitTransfer(event) {
+    event.preventDefault()
+    const value = Number(amount)
+    if (!selected || !value || value <= 0 || value > balance) return
+    setBalance((current) => current - value)
+    setTransactions((current) => [{
+      id: Date.now(),
+      name: selected.name,
+      detail: note.trim() || 'Payment',
+      amount: -value,
+      date: 'Just now',
+      initials: selected.initials,
+      color: selected.color,
+    }, ...current])
+    setSent(true)
+  }
+
+  const navItems = [
+    ['Home', 'home'], ['Payments', 'send'], ['Cards', 'card'], ['Activity', 'activity'], ['Profile', 'profile'],
+  ]
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand"><span className="brand-mark">F</span><span>Flow</span></div>
+        <nav>
+          {navItems.map(([label, icon]) => (
+            <button key={label} className={activeView === label ? 'nav-item active' : 'nav-item'} onClick={() => setActiveView(label)}>
+              <Icon name={icon} /><span>{label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="demo-tag"><span></span> SIMULATION MODE</div>
+      </aside>
+
+      <main className="main-content">
+        <header className="topbar">
+          <button className="mobile-brand"><span className="brand-mark">F</span></button>
+          <div className="welcome"><span>Welcome back</span><strong>Alex Morgan</strong></div>
+          <div className="top-actions">
+            <button className="icon-button" aria-label="Search"><Icon name="search" /></button>
+            <button className="icon-button notification" aria-label="Notifications"><Icon name="bell" /><span></span></button>
+            <div className="avatar">AM</div>
+          </div>
+        </header>
+
+        <div className="dashboard">
+          <section className="balance-card">
+            <div className="balance-header">
+              <div><span className="eyebrow">Available balance</span><h1>{formatMoney(balance)}</h1></div>
+              <button className="more-button" aria-label="More balance options">•••</button>
+            </div>
+            <div className="balance-actions">
+              <button onClick={() => openTransfer(contacts[0])}><span><Icon name="send" /></span>Send</button>
+              <button onClick={() => openTransfer(contacts[1])}><span><Icon name="receive" /></span>Request</button>
+              <button onClick={() => openTransfer(contacts[2])}><span><Icon name="add" /></span>Add funds</button>
+            </div>
+          </section>
+
+          <section className="quick-section">
+            <div className="section-heading"><h2>Quick send</h2><button>Manage</button></div>
+            <div className="contacts">
+              {contacts.map((contact) => (
+                <button className="contact" key={contact.id} onClick={() => openTransfer(contact)}>
+                  <span className="contact-avatar" style={{ '--avatar': contact.color }}>{contact.initials}</span>
+                  <span className="contact-name">{contact.name.split(' ')[0]}</span>
+                </button>
+              ))}
+              <button className="contact">
+                <span className="contact-avatar add-contact">+</span>
+                <span className="contact-name">New</span>
+              </button>
+            </div>
+          </section>
+
+          <section className="activity-section">
+            <div className="section-heading"><h2>Recent activity</h2><button onClick={() => setActiveView('Activity')}>View all</button></div>
+            <div className="transaction-list">
+              {transactions.map((transaction) => (
+                <div className="transaction" key={transaction.id}>
+                  <span className="transaction-avatar" style={{ '--avatar': transaction.color }}>{transaction.initials}</span>
+                  <div className="transaction-main"><strong>{transaction.name}</strong><span>{transaction.detail}</span></div>
+                  <div className="transaction-side"><strong className={transaction.amount > 0 ? 'positive' : ''}>{transaction.amount > 0 ? '+' : ''}{formatMoney(transaction.amount)}</strong><span>{transaction.date}</span></div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      </main>
+
+      {selected && (
+        <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setSelected(null)}>
+          <div className="modal" role="dialog" aria-modal="true">
+            {sent ? (
+              <div className="success-state">
+                <div className="success-icon">✓</div>
+                <h2>Transfer complete</h2>
+                <p>{formatMoney(Number(amount))} sent to {selected.name}</p>
+                <button className="primary-button" onClick={() => setSelected(null)}>Done</button>
+              </div>
+            ) : (
+              <form onSubmit={submitTransfer}>
+                <div className="modal-heading">
+                  <div><span className="modal-kicker">Send fake money</span><h2>Transfer</h2></div>
+                  <button type="button" className="close-button" onClick={() => setSelected(null)}>×</button>
+                </div>
+                <div className="recipient">
+                  <span className="contact-avatar" style={{ '--avatar': selected.color }}>{selected.initials}</span>
+                  <div><strong>{selected.name}</strong><span>{selected.handle}</span></div>
+                </div>
+                <label className="amount-field">
+                  <span>Amount</span>
+                  <div><b>$</b><input aria-label="Amount" inputMode="decimal" type="number" min="0.01" step="0.01" max={balance} placeholder="0.00" value={amount} onChange={(event) => setAmount(event.target.value)} autoFocus /></div>
+                </label>
+                <label className="note-field"><span>Note <small>optional</small></span><input value={note} onChange={(event) => setNote(event.target.value)} placeholder="What’s it for?" /></label>
+                {amount && Number(amount) > balance && <p className="error">Amount exceeds your simulated balance.</p>}
+                <button className="primary-button" type="submit" disabled={!amount || Number(amount) <= 0 || Number(amount) > balance}>Send {amount ? formatMoney(Number(amount)) : ''}</button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default App
