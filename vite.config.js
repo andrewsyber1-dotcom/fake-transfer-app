@@ -3,6 +3,6 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/fake-transfer-app/',
+  base: process.env.VERCEL ? '/' : '/fake-transfer-app/',
   plugins: [react()],
 })

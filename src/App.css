@@ -44,6 +44,9 @@
 .transaction-main, .transaction-side { display: grid; gap: 4px; }
 .transaction-main strong { font-size: 13px; }
 .transaction-main span, .transaction-side span { color: #96a29f; font-size: 11px; }
+.transaction-main .status-badge { width: fit-content; margin-top: 2px; border-radius: 999px; padding: 3px 7px; font-size: 9px; font-weight: 850; text-transform: uppercase; letter-spacing: .4px; }
+.status-badge.pending { background: #fff1c9; color: #946a16; }
+.status-badge.completed { background: #e5f3ec; color: #277560; }
 .transaction-side { text-align: right; }
 .transaction-side strong { font-size: 13px; }
 .transaction-side .positive { color: #277560; }
@@ -59,6 +62,8 @@
 .recipient div { display: grid; gap: 3px; }
 .recipient strong { font-size: 13px; }
 .recipient div span { color: #929f9b; font-size: 11px; }
+.recipient { grid-template-columns: 48px 1fr auto; }
+.edit-contact-button { border: 0; background: transparent; color: #2d7562; font-size: 12px; font-weight: 800; }
 .amount-field, .note-field { display: grid; gap: 8px; margin-top: 18px; }
 .amount-field > span, .note-field > span { font-size: 12px; font-weight: 800; }
 .note-field small { color: #9aa5a2; font-weight: 500; }
